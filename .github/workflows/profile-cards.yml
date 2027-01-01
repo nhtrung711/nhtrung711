@@ -1,7 +1,7 @@
 name: Profile cards
 on:
   schedule:
-    - cron: '23 23 * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -31,3 +31,4 @@ jobs:
             git commit -m 'Refresh public profile cards'
             git push
           fi
+
