@@ -6,7 +6,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Activity over the past year, stars and public repositories"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="Languages by bytes in original projects"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/year-dark.svg"><img src="profile/cards/year-light.svg" width="100%" alt="82 contributions, longest streak 5 days"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/year-dark.svg"><img src="profile/cards/year-light.svg" width="100%" alt="85 contributions, longest streak 5 days"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-dark.svg"><img src="profile/cards/projects-light.svg" width="100%" alt="Selected repositories"></picture>
 
