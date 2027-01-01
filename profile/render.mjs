@@ -40,7 +40,11 @@ md+=(url?`<a href="${url}">${pic}</a>`:pic)+(end?'\n\n':' ')
 }
 }
 const shades=dark?['#651219','#841923','#bc3036','#f65b52','#ff9785','#ffc6af','#ffe3ce',empty]:['#43090e','#710d13','#a9161a','#d43734','#ed7368','#f6a49b','#ffd2c7',empty]
-let hero=seq(40,x=>fx(x*21,seq(40,y=>box(30+x*9,30+y*9,8,8,shades[x>=6 && x<34 ? (y<17 || (x>=29 && y<31) ? Math.min(1,+portrait[y][x+6])+(portrait[y][x+6]==='7'?6:0) : portrait[y][x+6]) : 7],1.6))))
+if (portrait.length !== 40 || portrait.some(row => !/^[0-7]{40}$/.test(row))) throw Error('Expected a 40x40 portrait')
+let hero=seq(79,d=>fx(d*14,seq(40,x=>{
+  const y=d-x
+  return y<0 || y>=40 ? '' : box(30+x*9,30+y*9,8,8,shades[portrait[y][x]],1.6)
+})))
 hero+=text(443,78,'@'+c.login,28,a)+text(1230,78,c.location+'  /  '+c.tag,24,muted,'end')
 hero+=seq(41,x=>seq(7,y=>{
 const on=glyphs[c.name[Math.floor(x/6)]]?.[y]&(16>>(x%6))
