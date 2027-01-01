@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="630" height="82" viewBox="0 0 630 82"><title>Pinned repositories</title><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#fff0f1"/><stop offset=".72" stop-color="#FFF9F7"/></linearGradient></defs><style>
+text{font-family:"JetBrains Mono",Consolas,"Liberation Mono",monospace;font-weight:600}g[style]{transform-box:fill-box;transform-origin:center;animation-duration:12s;animation-iteration-count:infinite;animation-fill-mode:both}
+
+
+
+
+
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;filter:none!important}.moving{display:none}}
+</style><rect x="1" y="1" width="628" height="80" rx="24" fill="url(#bg)" stroke="#EBCFD3" stroke-width="2"/><rect x="36" y="34" width="16" height="16" rx="3" fill="#B50B32"/><text x="69" y="52" font-size="28" fill="#280F1A" text-anchor="start">09 / Pinned repositories</text></svg>
