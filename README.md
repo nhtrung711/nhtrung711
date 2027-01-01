@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg"><img src="profile/cards/header-light.svg" width="100%" alt="nhtzxje · NHTMOD · Vietnam"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-18b0a6e328b8-dark.svg"><img src="profile/cards/header-18b0a6e328b8-light.svg" width="100%" alt="nhtzxje · NHTMOD · Vietnam"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/log-dark.svg"><img src="profile/cards/log-light.svg" width="100%" alt="GitHub timeline"></picture>
 
@@ -6,7 +6,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Activity over the past year, stars and public repositories"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="Languages by bytes in original projects"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/year-dark.svg"><img src="profile/cards/year-light.svg" width="100%" alt="90 contributions, longest streak 5 days"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/year-dark.svg"><img src="profile/cards/year-light.svg" width="100%" alt="91 contributions, longest streak 5 days"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-dark.svg"><img src="profile/cards/projects-light.svg" width="100%" alt="Recent repositories"></picture>
 
