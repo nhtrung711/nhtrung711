@@ -55,7 +55,7 @@ function narrow(id,body){
  }
  if(id==='log')return [80+c.log.length*86,label('01','Public activity')+seq(c.log.length,i=>{
   const [msg,date]=c.log[i],y=103+i*86
-  return fx(i*150,box(32,y-17,16,16,a)+text(66,y,clip(msg,34),26)+text(66,y+33,date,23,muted),'drop')
+  return fx(i*150,box(32,y-17,16,16,a)+text(66,y,clip(msg.replace(c.login+'/',''),34),26)+text(66,y+33,date,23,muted),'drop')
  })]
  if(id==='stack')return [96+Math.ceil(c.stack.length/2)*90,label('02','Toolbox')+seq(c.stack.length,i=>{
   const x=24+i%2*297,y=77+Math.floor(i/2)*90
@@ -70,7 +70,7 @@ async function card(id,alt,h,body,w=1280,url='',end=true,css='',small=false){
 const mobile=!small&&w===1280?narrow(id,body):null
 if(mobile)await card(id+'-mobile',alt,mobile[0],mobile[1],630,'',true,css,true)
 const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><title>${esc(alt)}</title><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="${dark?'#25131e':'#fff0f1'}"/><stop offset=".72" stop-color="${bg}"/></linearGradient><linearGradient id="hot"><stop stop-color="${a}"/><stop offset="1" stop-color="${red}"/></linearGradient></defs><style>
-text{font-family:"JetBrains Mono",Consolas,"Liberation Mono",monospace;font-weight:600}g{transform-box:fill-box;transform-origin:center;animation-duration:12s;animation-iteration-count:infinite;animation-fill-mode:both}
+text{font-family:"JetBrains Mono",Consolas,"Liberation Mono",monospace;font-weight:600}g[style]{transform-box:fill-box;transform-origin:center;animation-duration:12s;animation-iteration-count:infinite;animation-fill-mode:both}
 @keyframes pop{0%,100%{opacity:0;transform:scale(.1)}4%,85%{opacity:1;transform:scale(1)}}
 @keyframes flip{0%,100%{opacity:0;transform:scaleX(0)}5%,86%{opacity:1;transform:scaleX(1)}}
 @keyframes drop{0%,100%{opacity:0;transform:translateY(-24px)}5%,87%{opacity:1;transform:none}}
@@ -96,7 +96,7 @@ if(portrait.length!==80||portrait.some(r=>!/^[0-6]{80}$/.test(r)))throw Error('E
 const tiles=Array.from({length:7},()=>[])
 portrait.forEach((row,y)=>[...row].forEach((v,x)=>tiles[v].push(`M${x*5} ${y*5}h4.6v4.6h-4.6z`)))
 let hero=`<rect x="22" y="22" width="416" height="416" rx="14" fill="${bg}" stroke="${red}" stroke-width="2" class="rim"/><g transform="translate(30 30)">${tiles.map((d,i)=>`<path fill="${shades[i]}" d="${d.join('')}"/>`).join('')}</g>`
-hero+=text(473,78,'@'+clip(c.login,18),32,a)+text(1230,78,clip([c.location,c.tag].filter(Boolean).join(' / '),20),29,muted,'end')
+hero+=text(473,78,'@'+clip(c.login,17),32,a)+text(1230,78,clip([c.location,c.tag].filter(Boolean).join(' / '),20),29,muted,'end')
 if(/^[A-Z0-9 _-]{1,12}$/.test(pixelName)&&/[A-Z0-9]/.test(pixelName)){
  const cols=pixelName.length*6-1,step=Math.min(20,780/cols)
  hero+=seq(cols,x=>seq(7,y=>{
@@ -187,7 +187,7 @@ let graph=seq(days.length,i=>{
 })
 if(active)graph+=seq(8,k=>{
  const i=7-k
- return `<g class="moving" style="animation:travel ${duration}s linear ${i*duration*.76/route.length}s infinite both">${box(0,0,step-4,step-4,i===0?ink:a,5).replace('<rect',`<rect opacity="${1-i*.107}"`)}${i===0?box(4,4,3,4,bg,1)+box(11,4,3,4,bg,1):''}</g>`
+ return `<g class="moving" opacity="0" style="animation:travel ${duration}s linear ${i*duration*.76/route.length}s infinite both">${box(0,0,step-4,step-4,i===0?ink:a,5).replace('<rect',`<rect opacity="${1-i*.107}"`)}${i===0?box(4,4,3,4,bg,1)+box(11,4,3,4,bg,1):''}</g>`
 })
 await card('year',sum+' contributions, current streak '+run+' days',326,label('08','Contribution snake')+text(1246,52,compact(sum)+' contributions',29,a,'end')+graph+text(37,293,days[0][0]+'  /  '+end,26,muted)+text(1244,293,'Current streak  '+run+'d',26,ink,'end'),1280,'',true,css)
 const section=c.pinned?'Pinned repositories':'Recent repositories'
