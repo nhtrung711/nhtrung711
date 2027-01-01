@@ -1,16 +1,20 @@
-## Hi there 👋
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg"><img src="profile/cards/header-light.svg" width="100%" alt="NHTZXJE · Python automation / iOS tweaks · Vietnam"></picture>
 
-<!--
-**nhtrung711/nhtrung711** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/log-dark.svg"><img src="profile/cards/log-light.svg" width="100%" alt="GitHub timeline"></picture>
 
-Here are some ideas to get you started:
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg"><img src="profile/cards/stack-light.svg" width="100%" alt="Python, JavaScript, Docker, Git, GitHub, Swift, HTML5, GNU Bash"></picture>
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Activity over the past year, stars and public repositories"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="Languages by bytes in original projects"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/year-dark.svg"><img src="profile/cards/year-light.svg" width="100%" alt="82 contributions, longest streak 5 days"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-dark.svg"><img src="profile/cards/projects-light.svg" width="100%" alt="Selected repositories"></picture>
+
+<a href="https://github.com/nhtrung711/AutoTik-Lite"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/repo0-dark.svg"><img src="profile/cards/repo0-light.svg" width="49%" alt="AutoTik-Lite · Original · Runs in Docker or on Windows."></picture></a> <a href="https://github.com/nhtrung711/EeveeSpotifyReincarnated"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/repo1-dark.svg"><img src="profile/cards/repo1-light.svg" width="49%" alt="EeveeSpotifyReincarnated · Fork · Spotify tweaks for iOS."></picture></a>
+
+<a href="https://github.com/nhtrung711/Noel3Dpro"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/repo2-dark.svg"><img src="profile/cards/repo2-light.svg" width="49%" alt="Noel3Dpro · Fork · A 3D Christmas greeting."></picture></a> <a href="https://github.com/nhtrung711/YTLite"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/repo3-dark.svg"><img src="profile/cards/repo3-light.svg" width="49%" alt="YTLite · Fork · Custom controls for YouTube on iOS."></picture></a>
+
+<a href="https://github.com/nhtrung711"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link0-dark.svg"><img src="profile/cards/link0-light.svg" width="23%" alt="GitHub"></picture></a> <a href="https://github.com/nhtrung711?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link1-dark.svg"><img src="profile/cards/link1-light.svg" width="23%" alt="Repos"></picture></a> <a href="https://github.com/nhtrung711?tab=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link2-dark.svg"><img src="profile/cards/link2-light.svg" width="23%" alt="Stars"></picture></a> <a href="https://github.com/nhtrung711?tab=followers"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link3-dark.svg"><img src="profile/cards/link3-light.svg" width="23%" alt="Followers"></picture></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/push-dark.svg"><img src="profile/cards/push-light.svg" width="100%" alt="git push origin main · Everything up-to-date"></picture>
+
