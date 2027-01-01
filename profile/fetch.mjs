@@ -1,6 +1,5 @@
 import fs from 'node:fs'
 import sharp from 'sharp'
-import {createHash} from 'node:crypto'
 const login=process.env.GITHUB_REPOSITORY_OWNER
 const token=process.env.GITHUB_TOKEN
 if(!token || !login){console.log('Using cached public snapshot');process.exit(0)}
@@ -42,11 +41,8 @@ const response=await fetch(avatar,{redirect:'error'})
 if(!response.ok)throw Error('Avatar unavailable')
 const bytes=Buffer.from(await response.arrayBuffer())
 const photo=sharp(bytes,{limitInputPixels:24000000})
-// Apply a tighter framing only to this exact off-centre photo.
-if(createHash('sha256').update(bytes).digest('hex')==='56c0d416c8db116f9a7efd4d99fc3afae0cf15365f44193dfc3d558aba424a3c'){
- photo.extract({left:272,top:65,width:188,height:188})
-}
-const pixels=await photo.resize(40,40,{fit:'cover',position:'centre'}).removeAlpha().greyscale().sharpen({sigma:1,m1:1.2,m2:1}).raw().toBuffer()
+// Preserve the entire avatar, including the edges of non-square images.
+const pixels=await photo.rotate().resize(40,40,{fit:'contain',position:'centre',background:'#808080'}).removeAlpha().greyscale().sharpen({sigma:1,m1:1.2,m2:1}).raw().toBuffer()
 const levels=[...pixels].sort((a,b)=>a-b)
 const lo=levels[32],range=Math.max(1,levels[1567]-lo)
 const portrait=Array.from({length:40},(_,y)=>Array.from(pixels.slice(y*40,y*40+40),v=>Math.min(6,Math.max(0,Math.round((v-lo)*6/range)))).join(''))
