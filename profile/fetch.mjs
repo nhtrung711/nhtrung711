@@ -58,7 +58,14 @@ const stats=[c.totalCommitContributions,c.totalPullRequestContributions,c.totalI
 const pins=user.pinnedItems.nodes.filter(r=>r&&!r.isPrivate)
 const recent=active.filter(r=>!r.isArchived).sort((a,b)=>Number(a.isFork)-Number(b.isFork)||String(b.pushedAt).localeCompare(String(a.pushedAt)))
 const selected=pins.length?pins:recent.slice(0,4)
-const projects=selected.map(r=>[r.name,r.primaryLanguage?.name||'',r.description||r.nameWithOwner,r.repositoryTopics.nodes[0]?.topic.name||'★ '+r.stargazerCount,r.isFork?'Fork':'Original',r.url,r.stargazerCount,r.forkCount,r.pushedAt?.slice(0,10)])
+function summary(r){
+ if(r.nameWithOwner===user.login+'/AutoTik-Lite'&&r.description==='nhtzxje x nhtmod')return 'Python automation for Docker and Windows, with Discord and Telegram alerts.'
+ if(r.description)return r.description
+ if(r.nameWithOwner===user.login+'/'+user.login)return 'Animated pixel art and charts generated from public GitHub activity.'
+ if(r.nameWithOwner===user.login+'/Noel3Dpro')return 'A 3D Christmas greeting for the web.'
+ return r.nameWithOwner
+}
+const projects=selected.map(r=>[r.name,r.primaryLanguage?.name||'',summary(r),r.repositoryTopics.nodes[0]?.topic.name||'★ '+r.stargazerCount,r.isFork?'Fork':'Original',r.url,r.stargazerCount,r.forkCount,r.nameWithOwner===user.login+'/'+user.login?null:r.pushedAt?.slice(0,10)])
 const stack=[...new Set([...Object.keys(langs).sort((a,b)=>langs[b]-langs[a]),...selected.concat(recent).map(r=>r.primaryLanguage?.name),'Git','GitHub'].filter(Boolean))].slice(0,8)
 const links=[['GitHub',base]]
 function addLink(title,value){
@@ -91,3 +98,5 @@ log.sort((a,b)=>b[1].localeCompare(a[1]))
 const profile={login:user.login,name:user.name||user.login,role:user.bio||user.name||user.login,location:user.location,tag:user.company===user.bio?'':user.company,log,stack,projects,links,pinned:!!pins.length}
 fs.mkdirSync('profile/data',{recursive:true})
 fs.writeFileSync('profile/data/github.json',JSON.stringify({profile,portrait,days,stats,langs,followers:user.followers.totalCount}))
+
+
