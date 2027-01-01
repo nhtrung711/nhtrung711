@@ -17,58 +17,81 @@ let md=''
 fs.mkdirSync('profile/cards',{recursive:true})
 for(const theme of ['light','dark']){
 const dark=theme==='dark'
-const [bg,line,ink,muted,empty,low,mid,red,a]= (dark?'140A0B 2E1A1C FBF3EC C29F99 24100F 5A0D12 9A1218 E1141A FF5A5E':'FBF3EC EAD3CC 1E0B0C 7A5E5A F1E2DD F7C6BF F08A80 E1141A 9A0B10').split(' ').map(s=>'#'+s)
+const [bg,line,ink,muted,empty,low,mid,red,a]= (dark?'100E13 422231 FFF3F1 CFB0B8 2D1821 632036 A32640 E82247 FF556D':'FFF9F7 EBCFD3 280F1A 78525D F6E7E7 FBBAC0 F27485 DB163F B50B32').split(' ').map(s=>'#'+s)
 const colors=[empty,low,mid,red,a]
 const text=(x,y,t,size=24,color=ink,anchor='start')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${color}" text-anchor="${anchor}">${esc(t)}</text>`
 const box=(x,y,w,h,f,r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`
 const fx=(i,s,k='pop')=>`<g style="animation-name:${k};animation-delay:${Math.round(i)}ms">${s}</g>`
-const label=(n,t)=>box(36,34,16,16,a)+text(69,52,`${n} / ${t}`,25)
-const logo=(slug,x,y,w)=>{const icon=icons['si'+slug];return icon?`<path transform="translate(${x} ${y}) scale(${w/24})" fill="${a}" d="${icon.path}"/>`:box(x,y,w,w,a,6)+text(x+w/2,y+w*.73,slug[0],w*.65,bg,'middle')}
-async function card(id,alt,h,body,w=1280,url='',end=true){
-const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><title>${esc(alt)}</title><style>
+const label=(n,t)=>box(36,34,16,16,a)+text(69,52,`${n} / ${t}`,28)
+const paths={
+ Stars:'M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z',
+ Repos:'M5 3h14v18H5a3 3 0 0 1 0-6h14M2 18V6a3 3 0 0 1 3-3M7 7h7M7 11h5',
+ Followers:'M2 21v-2a6 5 0 0 1 12 0v2 M8 3a4 4 0 1 0 .01 0M16 4a4 4 0 0 1 0 8M17 15q5 1 5 6',
+ Fork:'M6 3a2 2 0 1 0 .01 0M18 3a2 2 0 1 0 .01 0M12 17a2 2 0 1 0 .01 0M6 7v2q0 3 6 3t6-3V7M12 12v5',
+ Website:'M12 2a10 10 0 1 0 .01 0 M12 2q-8 10 0 20 8-10 0-20M2 12h20',
+ Arrow:'M5 19 19 5M6 5h13v13',
+ Trophy:'M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 15v5M7 21h10',
+ Fire:'M9 13q-2-7 4-11-1 6 4 9l1-4q7 12-5 15Q0 22 6 9Z',
+ Calendar:'M3 5h18v16H3ZM7 2v6M17 2v6M3 10h18M8 15h2M14 15h2',
+ Code:'M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18'
+}
+const compact=n=>new Intl.NumberFormat('en',{notation:'compact'}).format(n)
+const icon=(key,x,y,w,color=a)=>`<path transform="translate(${x} ${y}) scale(${w/24})" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="${paths[key]||paths.Code}"/>`
+const badges=Object.fromEntries(Object.entries(icons).filter(([k])=>k.startsWith('si')).map(([k,v])=>[k.slice(2).toLowerCase(),v]))
+function logo(title,x,y,w,url=''){
+ const host=url?new URL(url).hostname.replace(/^www\./,''):''
+ const name=({'bio.link':'biolink','x.com':'x','twitter.com':'x','youtube.com':'youtube','instagram.com':'instagram','t.me':'telegram','discord.gg':'discord'})[host]||({Shell:'gnubash',Dockerfile:'docker',HTML:'html5','C++':'cplusplus','C#':'sharp',Batchfile:'gnometerminal','Objective-C':'apple'})[title]||title.toLowerCase().replace(/[^a-z0-9]/g,'')
+ const brand=badges[name]
+ if(host==='linkedin.com'||name==='linkedin')return box(x,y,w,w,a,5)+text(x+w/2,y+w*.78,'in',w*.68,bg,'middle')
+ return brand?.path?`<path transform="translate(${x} ${y}) scale(${w/24})" fill="${a}" d="${brand.path}"/>`:icon(paths[title]?title:url?'Website':'Code',x,y,w)
+}
+async function card(id,alt,h,body,w=1280,url='',end=true,css=''){
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><title>${esc(alt)}</title><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="${dark?'#25131e':'#fff0f1'}"/><stop offset=".72" stop-color="${bg}"/></linearGradient><linearGradient id="hot"><stop stop-color="${a}"/><stop offset="1" stop-color="${red}"/></linearGradient></defs><style>
 text{font-family:"JetBrains Mono",Consolas,"Liberation Mono",monospace;font-weight:600}g{transform-box:fill-box;transform-origin:center;animation-duration:12s;animation-iteration-count:infinite;animation-fill-mode:both}
 @keyframes pop{0%,100%{opacity:0;transform:scale(.1)}4%,85%{opacity:1;transform:scale(1)}}
 @keyframes flip{0%,100%{opacity:0;transform:scaleX(0)}5%,86%{opacity:1;transform:scaleX(1)}}
 @keyframes drop{0%,100%{opacity:0;transform:translateY(-24px)}5%,87%{opacity:1;transform:none}}
-@keyframes glow{0%,100%{opacity:0}5%{opacity:1;filter:brightness(1.65)}12%,87%{opacity:1;filter:none}}
-@media(prefers-reduced-motion:reduce){g{animation:none!important}}
-</style><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="24" fill="${bg}" stroke="${line}" stroke-width="2"/>${body}</svg>`
+@keyframes glow{0%,100%{opacity:0}5%,92%{opacity:1}17%,25%{filter:none}20%{filter:brightness(1.6) drop-shadow(0 0 5px ${a})}}
+@keyframes type{0%,99%,100%{opacity:0}1%,92%{opacity:1}}
+${css}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;filter:none!important}.moving{display:none}}
+</style><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="24" fill="url(#bg)" stroke="${line}" stroke-width="2"/>${body}</svg>`
 outputs.add(id+'-'+theme+'.svg')
 fs.writeFileSync(`profile/cards/${id}-${theme}.svg`,svg)
 if(!dark){
 const path='profile/cards/'+id
-const pic=`<picture><source media="(prefers-color-scheme: dark)" srcset="${path}-dark.svg"><img src="${path}-light.svg" width="${w===1280?100:w===630?49:23}%" alt="${esc(alt)}"></picture>`
+const pic=`<picture><source media="(prefers-color-scheme: dark)" srcset="${path}-dark.svg"><img src="${path}-light.svg" width="${w===1280?'100%':w===630?408:200}" alt="${esc(alt)}"></picture>`
 md+=(url?`<a href="${esc(url)}">${pic}</a>`:pic)+(end?'\n\n':' ')
 }
 }
 const shades=dark?['#651219','#841923','#bc3036','#f65b52','#ff9785','#ffc6af','#ffe3ce',empty]:['#43090e','#710d13','#a9161a','#d43734','#ed7368','#f6a49b','#ffd2c7',empty]
-if (portrait.length !== 40 || portrait.some(row => !/^[0-7]{40}$/.test(row))) throw Error('Expected a 40x40 portrait')
-let hero=seq(79,d=>fx(d*14,seq(40,x=>{
-  const y=d-x
-  return y<0 || y>=40 ? '' : box(30+x*9,30+y*9,8,8,shades[portrait[y][x]],1.6)
-})))
-hero+=text(443,78,'@'+clip(c.login,21),27,a)+text(1230,78,clip([c.location,c.tag].filter(Boolean).join(' / '),26),23,muted,'end')
+if(portrait.length!==80||portrait.some(r=>!/^[0-6]{80}$/.test(r)))throw Error('Expected 80x80 avatar')
+const tiles=Array.from({length:7},()=>[])
+portrait.forEach((row,y)=>[...row].forEach((v,x)=>tiles[v].push(`M${x*5} ${y*5}h4.6v4.6h-4.6z`)))
+let hero=`<rect x="22" y="22" width="416" height="416" rx="14" fill="${bg}" stroke="${red}" stroke-width="2" class="rim"/><g transform="translate(30 30)">${tiles.map((d,i)=>`<path fill="${shades[i]}" d="${d.join('')}"/>`).join('')}</g>`
+hero+=text(473,78,'@'+clip(c.login,18),32,a)+text(1230,78,clip([c.location,c.tag].filter(Boolean).join(' / '),20),29,muted,'end')
 if(/^[A-Z0-9 _-]{1,12}$/.test(pixelName)&&/[A-Z0-9]/.test(pixelName)){
  const cols=pixelName.length*6-1,step=Math.min(20,780/cols)
  hero+=seq(cols,x=>seq(7,y=>{
   const on=glyphs[pixelName[Math.floor(x/6)]]?.[y]&(16>>(x%6))
-  const cell=f=>box(443+x*step,193+(y-3.5)*step,step*.84,step*.84,f,step*.15)
-  return cell((x*73+y*37+x*y*3)%11<2?low:empty)+(on?fx(280+x*1250/cols,cell(a),'glow'):'')
+  const cell=f=>box(473+x*step,195+(y-3.5)*step,step*.84,step*.84,f,step*.15)
+  return cell((x*73+y*37+x*y*3)%11<2?low:empty)+(on?fx(280+x*1250/cols,cell('url(#hot)'),'glow'):'')
  }))
-}else hero+=fx(200,text(443,222,clip(c.name,27),Math.min(84,1240/Math.min(27,c.name.length)),a),'glow')
-const bio=clip(c.role,92)
-hero+=text(443,304,Array.from(bio).slice(0,46).join(''),27)+text(443,337,Array.from(bio).slice(46).join(''),27)
-hero+=text(443,382,followers+' followers  /  '+stats[4]+' public repositories',22,muted)
+}else hero+=fx(200,text(473,222,clip(c.name,27),Math.min(84,1240/Math.min(27,c.name.length)),a),'glow')
+const bio=Array.from(clip(c.role,68))
+hero+=text(473,317,'>',36,a)
+hero+=bio.map((ch,i)=>fx(890+i*34,text(514+i%34*21,317+Math.floor(i/34)*40,ch,34),'type')).join('')
+hero+=`<g class="cursor moving">${box(514+((bio.length-1)%34+1)*21,290+(bio.length>34?40:0),15,31,a,2)}</g>`
+hero+=text(473,410,compact(followers)+' followers  /  '+compact(stats[4])+' public repos',29,muted)
 const avatarId='header-'+createHash('sha256').update(portrait.join('')).digest('hex').slice(0,12)
-await card(avatarId,[c.name,c.role,c.location].filter(Boolean).join(' · '),420,hero)
+await card(avatarId,[c.name,c.role,c.location].filter(Boolean).join(' · '),460,hero,1280,'',true,`.rim{animation:pulse 4s ease-in-out infinite}.cursor{animation:blink 1.2s steps(1) infinite}@keyframes pulse{50%{filter:drop-shadow(0 0 9px ${red})}}@keyframes blink{50%{opacity:0}}`)
 await card('log','GitHub timeline',96+c.log.length*59,label('01','Public activity')+seq(c.log.length,i=>{
  const [msg,date]=c.log[i],y=111+i*59
- return fx(i*260,(i<c.log.length-1?box(54,y,4,59,mid):'')+box(46,y-16,20,20,i?mid:a)+text(96,y,createHash('sha1').update(msg).digest('hex').slice(0,7),24,a)+text(255,y,clip(msg,48),25)+text(1236,y,date,23,muted,'end'),'drop')
+ return fx(i*260,(i<c.log.length-1?box(54,y,4,59,mid):'')+box(46,y-16,20,20,i?mid:a)+text(96,y,createHash('sha1').update(msg).digest('hex').slice(0,7),24,a)+text(255,y,clip(msg,42),29)+text(1236,y,date,27,muted,'end'),'drop')
 }))
-const slug=s=>({Shell:'Gnubash',Dockerfile:'Docker',HTML:'Html5','C++':'Cplusplus','C#':'Sharp',Batchfile:'Windowsterminal'}[s]||s[0].toUpperCase()+s.slice(1).toLowerCase().replace(/[^a-z0-9]/g,''))
-await card('stack',c.stack.join(', '),244,label('02','Toolbox')+seq(c.stack.length,i=>{
- const x=36+(8-c.stack.length)*76+i*152
- return fx(i*125,box(x,83,140,134,empty,15)+logo(slug(c.stack[i]),x+43,103,54)+text(x+70,196,clip(c.stack[i],12),Math.min(20,208/c.stack[i].length+1),ink,'middle'),'flip')
+await card('stack',c.stack.join(', '),Math.ceil(c.stack.length/4)*100+96,label('02','Toolbox')+seq(c.stack.length,i=>{
+ const x=33+i%4*306,y=76+Math.floor(i/4)*100
+ return fx(i*110,box(x,y,292,86,empty,14)+logo(c.stack[i],x+16,y+18,50)+text(x+80,y+54,clip(c.stack[i],12),Math.min(29,320/c.stack[i].length)), 'drop')
 }))
 await card('stats','Activity over the past year, stars and public repositories',398,label('03','Activity')+seq(5,i=>{
 const x=77+i*119,n=stats[i]?Math.max(1,Math.round(9*Math.log1p(stats[i])/Math.log1p(Math.max(...stats,1)))):0
@@ -82,27 +105,82 @@ let grid='',offset=0
 entries.forEach(([lang,n],i)=>{
 const next=offset+100*n/total
 for(let j=Math.round(offset);j<Math.round(next);j++)grid+=fx(j*14,box(35+j%10*27,93+Math.floor(j/10)*27,23,23,palette[i]))
-grid+=box(333,107+i*53,16,16,palette[i])+text(363,123+i*53,clip(lang,11),20)+text(598,123+i*53,(n*100/total).toFixed(1)+'%',20,muted,'end')
+grid+=box(333,107+i*53,16,16,palette[i])+text(363,123+i*53,clip(lang,10),23)+text(598,123+i*53,(n*100/total).toFixed(1)+'%',23,muted,'end')
 offset=next
 })
 await card('languages','Languages by bytes in original projects',398,label('04','Languages')+(grid||text(35,190,'No public language data',24,muted)),630)
 let best=0,run=0,last=0,sum=0
 days.forEach(([,v],i)=>{sum+=v;run=v?run+1:0;if(run>best){best=run;last=i}})
 const shift=new Date(days[0][0]).getUTCDay()
-const graph=seq(days.length,i=>{
-const n=days[i][1],j=i+shift,hot=best&&i>last-best&&i<=last
-const cell=f=>box(36+Math.floor(j/7)*16,119+j%7*16,13,13,f)
-return fx(j*3,cell(colors[Math.min(4,Math.ceil(Math.log2(n+1)))]))+(hot?fx(1350+800*(i-last+best)/best,cell(a),'glow'):'')
-})
-await card('year',sum+' contributions, longest streak '+best+' days',304,label('05','Contribution calendar')+graph+text(36,269,days[0][0],21,muted)+text(882,269,days.at(-1)[0],21,muted,'end')+text(947,112,sum+' contributions',26,a)+text(947,160,'Current  '+run+'d',25)+text(947,203,'Longest  '+best+'d',25)+text(947,251,best?days[last-best+1][0].slice(5)+' / '+days[last][0].slice(5):'',22,muted))
-const section=c.pinned?'Pinned repositories':'Recent repositories'
-if(c.projects.length)await card('projects',section,86,label('06',section))
-for(const [i,[name,lang,desc,tag,type,url]] of c.projects.entries()){
- const summary=clip(desc,76),cut=summary.length>38?summary.lastIndexOf(' ',38):-1
- const split=cut>20?cut:38
- await card('repo'+i,name+' · '+type+' · '+desc,217,fx(150,box(34,32,17,17,a)+text(69,52,clip(name,30),27)+text(34,99,summary.slice(0,split),22)+text(34,127,clip(summary.slice(split),39),22)+text(34,177,clip(lang,14),22,a)+text(595,177,clip(tag,14)+' / '+type,21,muted,'end'),'drop'),630,url,i%2===1||i===c.projects.length-1)
+
+const monthly=new Map(),week=Array(7).fill(0)
+for(const [date,n] of days){
+ const key=date.slice(0,7)
+ monthly.set(key,(monthly.get(key)||0)+n)
+ week[(new Date(date).getUTCDay()+6)%7]+=n
 }
-for(const [i,[title,url]] of c.links.entries())await card('link'+i,title,95,fx(i*130,logo(slug(title),29,29,37)+text(84,56,clip(title,11),23)+text(265,55,'>',24,a),'flip'),300,url,i%4===3||i===c.links.length-1)
+const months=[...monthly].slice(-12)
+const shortMonth=k=>new Date(k+'-01').toLocaleString('en',{timeZone:'UTC',month:'short'})
+function chart(values,labels){
+ const peak=Math.max(1,...values),gap=574/values.length
+ return seq(values.length,i=>{
+  const n=values[i],x=28+gap*(i+.5),height=Math.round(164*n/peak)
+  return box(x-gap*.32,266-height,gap*.64,height+3,n===peak?a:n?red:line,3)+fx(80*i,text(x,249-height,compact(n),values.length>8?19:24,ink,'middle'),'drop')+text(x,306,labels[i],21,muted,'middle')
+ })
+}
+await card('monthly','Contributions per month, including this month',340,label('05','Monthly contributions')+chart(months.map(m=>m[1]),months.map(m=>shortMonth(m[0]))),630,'',false)
+await card('weekday','Contributions by weekday over the past year',340,label('06','By weekday')+chart(week,['Mon','Tue','Wed','Thu','Fri','Sat','Sun']),630)
+const end=days.at(-1)[0]
+const active=days.filter(d=>d[1]>0).length
+const peakDay=days.reduce((prev,d)=>d[1]>prev[1]?d:prev)
+const milestone=(x,key,title,value,detail)=>box(x,85,391,149,empty,15)+icon(key,x+22,107,38)+text(x+79,133,title,27,muted)+text(x+24,181,value,36,ink)+text(x+24,216,detail,24,a)
+await card('milestones','Personal records based on the contribution calendar',262,label('07','Milestones')+text(1245,52,'Past year',26,muted,'end')+milestone(33,'Fire','Best streak',best+' days',best?days[last-best+1][0].slice(5)+' to '+days[last][0].slice(5):'No streak yet')+milestone(445,'Trophy','Busiest day',compact(peakDay[1])+' actions',peakDay[1]?peakDay[0]:'No activity yet')+milestone(857,'Calendar','Active days',active+' days',Math.round(100*active/days.length)+'% of calendar'))
+// Visit every active day in each week, starting at the closest end.
+const columns=Math.ceil((shift+days.length)/7),step=1208/columns
+const pos=(x,y)=>[37+x*step,94+y*step]
+const route=[],hits=new Map()
+let row=3
+for(let x=0;x<columns;x++){
+ const rows=Array.from({length:7},(_,y)=>y).filter(y=>days[x*7+y-shift]?.[1])
+ if(Math.abs(row-rows[0])>Math.abs(row-rows.at(-1)))rows.reverse()
+ const visit=()=>{const i=x*7+row-shift;if(!hits.has(i))hits.set(i,route.length);route.push(pos(x,row))}
+ visit()
+ for(const target of rows)while(row!==target){row+=Math.sign(target-row);visit()}
+}
+if(days.some((d,i)=>d[1]&&!hits.has(i)))throw Error('Incomplete snake route')
+const duration=Math.max(18,route.length*.135),pct=i=>+(8+i*76/route.length).toFixed(3)
+let css=`@keyframes travel{${route.map(([x,y],i)=>`${pct(i)}%{transform:translate(${x}px,${y}px)}`).join('')}0%,7%,85%,100%{opacity:0}9%,83%{opacity:1}}`
+let graph=seq(days.length,i=>{
+ const n=days[i][1],j=i+shift,[x,y]=pos(Math.floor(j/7),j%7)
+ const cell=f=>box(x,y,step-4,step-4,f,4)
+ if(!n)return cell(empty)
+ const t=pct(hits.get(i))
+ css+=`@keyframes eat${i}{0%,${t}%,100%{opacity:1}${t+.15}%,88%{opacity:0}}`
+ return cell(empty)+`<g style="animation:eat${i} ${duration}s linear infinite">${cell(colors[Math.min(4,Math.ceil(Math.log2(n+1)))])}</g>`
+})
+if(active)graph+=seq(8,k=>{
+ const i=7-k
+ return `<g class="moving" style="animation:travel ${duration}s linear ${i*duration*.76/route.length}s infinite both">${box(0,0,step-4,step-4,i===0?ink:a,5).replace('<rect',`<rect opacity="${1-i*.107}"`)}${i===0?box(4,4,3,4,bg,1)+box(11,4,3,4,bg,1):''}</g>`
+})
+await card('year',sum+' contributions, current streak '+run+' days',326,label('08','Contribution snake')+text(1246,52,compact(sum)+' contributions',29,a,'end')+graph+text(37,293,days[0][0]+'  /  '+end,26,muted)+text(1244,293,'Current streak  '+run+'d',26,ink,'end'),1280,'',true,css)
+const section=c.pinned?'Pinned repositories':'Recent repositories'
+if(c.projects.length)await card('projects',section,86,label('09',section))
+for(const [i,[name,lang,desc,tag,type,url,stars,forks,pushed]] of c.projects.entries()){
+ const lines=[]
+ let rest=clip(desc,108)
+ for(let j=0;j<3&&rest;j++){
+  const cut=rest.lastIndexOf(' ',36),at=rest.length>36&&cut>19?cut:36
+  lines.push(j===2?clip(rest,36):rest.slice(0,at))
+  rest=rest.slice(at).trim()
+ }
+ const body=icon('Repos',27,25,31)+text(73,52,clip(name,28),28)+icon('Arrow',571,26,28,muted)
+ +lines.map((s,j)=>text(30,103+j*31,s,25,muted)).join('')
+ +box(30,196,570,2,line)+box(30,226,14,14,a,7)+text(57,242,clip(lang||'Code',14),24)+text(284,242,type,22,muted)
+ +icon('Stars',420,218,26)+text(454,241,compact(stars??0),22)+icon('Fork',514,218,26)+text(547,241,compact(forks??0),22)
+ +text(30,289,'Last push  '+(pushed||'—'),22,muted)+text(598,289,tag?.startsWith('★')?'':clip(tag,15),22,a,'end')
+ await card('repo'+i,name+' · '+type+' · '+desc,322,fx(140,body,'drop'),630,url,i%2===1||i===c.projects.length-1)
+}
+for(const [i,[title,url]] of c.links.entries())await card('link'+i,title,95,fx(i*100,logo(title,24,27,40,url)+text(78,56,clip(title,11),24)+icon('Arrow',254,34,23,muted),'drop'),300,url,i%4===3||i===c.links.length-1)
 await card('push','git push origin main · Everything up-to-date',106,text(37,63,'$ git push origin main',24)+seq(29,i=>fx(i*48,box(401+i*17,45,14,14,a)))+fx(1560,text(1244,63,'Everything up-to-date',23,ink,'end'),'drop'))
 }
 fs.writeFileSync('README.md',md)
@@ -111,4 +189,6 @@ fs.writeFileSync('README.md',md)
 
 
 for(const file of fs.readdirSync('profile/cards'))if(/^(?:(?:repo|link)\d+|header(?:-[a-f0-9]{12})?)-(light|dark)\.svg$/.test(file)&&!outputs.has(file))fs.unlinkSync('profile/cards/'+file)
+
+
 

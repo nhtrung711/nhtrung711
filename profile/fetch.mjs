@@ -11,7 +11,7 @@ async function get(path,body){
  if(result.errors)throw Error(JSON.stringify(result.errors))
  return result
 }
-const fields=`name nameWithOwner url description isFork isPrivate isArchived isEmpty pushedAt createdAt stargazerCount primaryLanguage{name} repositoryTopics(first:6){nodes{topic{name}}}`
+const fields=`name nameWithOwner url description isFork isPrivate isArchived isEmpty pushedAt createdAt forkCount stargazerCount primaryLanguage{name} repositoryTopics(first:6){nodes{topic{name}}}`
 const query=`query($login:String!,$cursor:String,$first:Boolean!){
  user(login:$login){
  login name bio company location websiteUrl createdAt followers{totalCount}
@@ -42,10 +42,10 @@ if(!response.ok)throw Error('Avatar unavailable')
 const bytes=Buffer.from(await response.arrayBuffer())
 const photo=sharp(bytes,{limitInputPixels:24000000})
 // Preserve the entire avatar, including the edges of non-square images.
-const pixels=await photo.rotate().resize(40,40,{fit:'contain',position:'centre',background:'#808080'}).removeAlpha().greyscale().sharpen({sigma:1,m1:1.2,m2:1}).raw().toBuffer()
+const pixels=await photo.rotate().resize(80,80,{fit:'contain',position:'centre',background:'#808080'}).removeAlpha().greyscale().sharpen({sigma:1,m1:1.2,m2:1}).raw().toBuffer()
 const levels=[...pixels].sort((a,b)=>a-b)
-const lo=levels[32],range=Math.max(1,levels[1567]-lo)
-const portrait=Array.from({length:40},(_,y)=>Array.from(pixels.slice(y*40,y*40+40),v=>Math.min(6,Math.max(0,Math.round((v-lo)*6/range)))).join(''))
+const lo=levels[128],range=Math.max(1,levels[6271]-lo)
+const portrait=Array.from({length:80},(_,y)=>Array.from(pixels.slice(y*80,y*80+80),v=>Math.min(6,Math.max(0,Math.round((v-lo)*6/range)))).join(''))
 const c=user.contributionsCollection
 const days=c.contributionCalendar.weeks.flatMap(w=>w.contributionDays.map(d=>[d.date,d.contributionCount]))
 if(days.length<360)throw Error('Incomplete calendar')
@@ -58,7 +58,7 @@ const stats=[c.totalCommitContributions,c.totalPullRequestContributions,c.totalI
 const pins=user.pinnedItems.nodes.filter(r=>r&&!r.isPrivate)
 const recent=active.filter(r=>!r.isArchived).sort((a,b)=>Number(a.isFork)-Number(b.isFork)||String(b.pushedAt).localeCompare(String(a.pushedAt)))
 const selected=pins.length?pins:recent.slice(0,4)
-const projects=selected.map(r=>[r.name,r.primaryLanguage?.name||'',r.description||r.nameWithOwner,r.repositoryTopics.nodes[0]?.topic.name||'★ '+r.stargazerCount,r.isFork?'Fork':'Original',r.url])
+const projects=selected.map(r=>[r.name,r.primaryLanguage?.name||'',r.description||r.nameWithOwner,r.repositoryTopics.nodes[0]?.topic.name||'★ '+r.stargazerCount,r.isFork?'Fork':'Original',r.url,r.stargazerCount,r.forkCount,r.pushedAt?.slice(0,10)])
 const stack=[...new Set([...Object.keys(langs).sort((a,b)=>langs[b]-langs[a]),...selected.concat(recent).map(r=>r.primaryLanguage?.name),'Git','GitHub'].filter(Boolean))].slice(0,8)
 const links=[['GitHub',base]]
 function addLink(title,value){
