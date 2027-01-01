@@ -59,7 +59,8 @@ if(/^[A-Z0-9 _-]{1,12}$/.test(pixelName)&&/[A-Z0-9]/.test(pixelName)){
 const bio=clip(c.role,92)
 hero+=text(443,304,Array.from(bio).slice(0,46).join(''),27)+text(443,337,Array.from(bio).slice(46).join(''),27)
 hero+=text(443,382,followers+' followers  /  '+stats[4]+' public repositories',22,muted)
-await card('header',[c.name,c.role,c.location].filter(Boolean).join(' · '),420,hero)
+const avatarId='header-'+createHash('sha256').update(portrait.join('')).digest('hex').slice(0,12)
+await card(avatarId,[c.name,c.role,c.location].filter(Boolean).join(' · '),420,hero)
 await card('log','GitHub timeline',96+c.log.length*59,label('01','Public activity')+seq(c.log.length,i=>{
  const [msg,date]=c.log[i],y=111+i*59
  return fx(i*260,(i<c.log.length-1?box(54,y,4,59,mid):'')+box(46,y-16,20,20,i?mid:a)+text(96,y,createHash('sha1').update(msg).digest('hex').slice(0,7),24,a)+text(255,y,clip(msg,48),25)+text(1236,y,date,23,muted,'end'),'drop')
@@ -109,5 +110,5 @@ fs.writeFileSync('README.md',md)
 
 
 
-for(const file of fs.readdirSync('profile/cards'))if(/^(repo|link)\d+-(light|dark)\.svg$/.test(file)&&!outputs.has(file))fs.unlinkSync('profile/cards/'+file)
+for(const file of fs.readdirSync('profile/cards'))if(/^(?:(?:repo|link)\d+|header(?:-[a-f0-9]{12})?)-(light|dark)\.svg$/.test(file)&&!outputs.has(file))fs.unlinkSync('profile/cards/'+file)
 
