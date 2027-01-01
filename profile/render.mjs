@@ -1,13 +1,11 @@
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
 import * as icons from 'simple-icons'
-import subset from 'subset-font'
 const read=n=>JSON.parse(fs.readFileSync('profile/'+n+'.json'))
 const {profile:c,portrait,days,stats,langs,followers}=read('data/github')
 const clip=(s,n)=>{const chars=Array.from(String(s||'').replace(/[\s\x00-\x1f]+/g,' ').trim());return chars.length>n?chars.slice(0,n-1).join('')+'…':chars.join('')}
 const pixelName=c.name.normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replaceAll('Đ','D').replace(/\s+/g,' ').trim()
 const outputs=new Set()
-const font=fs.readFileSync('node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2')
 const base='https://github.com/'+c.login
 const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -27,11 +25,8 @@ const fx=(i,s,k='pop')=>`<g style="animation-name:${k};animation-delay:${Math.ro
 const label=(n,t)=>box(36,34,16,16,a)+text(69,52,`${n} / ${t}`,25)
 const logo=(slug,x,y,w)=>{const icon=icons['si'+slug];return icon?`<path transform="translate(${x} ${y}) scale(${w/24})" fill="${a}" d="${icon.path}"/>`:box(x,y,w,w,a,6)+text(x+w/2,y+w*.73,slug[0],w*.65,bg,'middle')}
 async function card(id,alt,h,body,w=1280,url='',end=true){
-const chars=[...body.matchAll(/<text[^>]*>(.*?)<\/text>/g)].map(m=>m[1]).join('')+'<>-&'
-const data=await subset(font,chars,{targetFormat:'woff2'})
 const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><title>${esc(alt)}</title><style>
-@font-face{font-family:JB;src:url(data:font/woff2;base64,${data.toString('base64')}) format('woff2')}
-text{font-family:JB,monospace}g{transform-box:fill-box;transform-origin:center;animation-duration:12s;animation-iteration-count:infinite;animation-fill-mode:both}
+text{font-family:"JetBrains Mono",Consolas,"Liberation Mono",monospace;font-weight:600}g{transform-box:fill-box;transform-origin:center;animation-duration:12s;animation-iteration-count:infinite;animation-fill-mode:both}
 @keyframes pop{0%,100%{opacity:0;transform:scale(.1)}4%,85%{opacity:1;transform:scale(1)}}
 @keyframes flip{0%,100%{opacity:0;transform:scaleX(0)}5%,86%{opacity:1;transform:scaleX(1)}}
 @keyframes drop{0%,100%{opacity:0;transform:translateY(-24px)}5%,87%{opacity:1;transform:none}}
