@@ -13,6 +13,7 @@ const glyphs=Object.fromEntries(Object.entries({
  A:'0e11111f111111',B:'1e11111e11111e',C:'0f10101010100f',D:'1e11111111111e',E:'1f10101e10101f',F:'1f10101e101010',G:'0f10101711110e',H:'1111111f111111',I:'1f04040404041f',J:'0702020212120c',K:'11121418141211',L:'1010101010101f',M:'111b1515111111',N:'11191915131311',O:'0e11111111110e',P:'1e11111e101010',Q:'0e11111115120d',R:'1e11111e141211',S:'0f10100e01011e',T:'1f040404040404',U:'1111111111110e',V:'11111111110a04',W:'1111111515150a',X:'11110a040a1111',Y:'11110a04040404',Z:'1f01020408101f',
  0:'0e11131519110e',1:'040c040404040e',2:'0e11010204081f',3:'1e01010e01011e',4:'02060a121f0202',5:'1f10101e01011e',6:'0e10101e11110e',7:'1f010204080808',8:'0e11110e11110e',9:'0e11110f01010e','-':'0000001f000000','_':'0000000000001f'
 }).map(([k,v])=>[k,v.match(/../g).map(h=>parseInt(h,16))]))
+const files=new Map()
 let md=''
 fs.mkdirSync('profile/cards',{recursive:true})
 for(const theme of ['light','dark']){
@@ -45,7 +46,29 @@ function logo(title,x,y,w,url=''){
  if(host==='linkedin.com'||name==='linkedin')return box(x,y,w,w,a,5)+text(x+w/2,y+w*.78,'in',w*.68,bg,'middle')
  return brand?.path?`<path transform="translate(${x} ${y}) scale(${w/24})" fill="${a}" d="${brand.path}"/>`:icon(paths[title]?title:url?'Website':'Code',x,y,w)
 }
-async function card(id,alt,h,body,w=1280,url='',end=true,css=''){
+function narrow(id,body){
+ if(id.startsWith('header-')){
+  const end=body.indexOf('</g>')+4
+  const start=body.indexOf('</text>',body.indexOf('</text>')+7)+7
+  const name=body.slice(start,body.indexOf('<text x="473" y="317"'))
+  return [421,`<g transform="translate(8 8) scale(.57)">${body.slice(0,end)}</g>`+text(290,77,'@'+clip(c.login,18),27,a)+`<g transform="translate(87 68) scale(.42)">${name}</g>`+text(290,226,clip(c.location,20),26,muted)+box(28,274,574,2,line)+text(30,327,'>',30,a)+Array.from(clip(c.role,30)).map((ch,i)=>fx(880+i*40,text(63+i*18,327,ch,29),'type')).join('')+text(30,385,compact(followers)+' followers / '+compact(stats[4])+' public repos',25,muted)]
+ }
+ if(id==='log')return [80+c.log.length*86,label('01','Public activity')+seq(c.log.length,i=>{
+  const [msg,date]=c.log[i],y=103+i*86
+  return fx(i*150,box(32,y-17,16,16,a)+text(66,y,clip(msg,34),26)+text(66,y+33,date,23,muted),'drop')
+ })]
+ if(id==='stack')return [96+Math.ceil(c.stack.length/2)*90,label('02','Toolbox')+seq(c.stack.length,i=>{
+  const x=24+i%2*297,y=77+Math.floor(i/2)*90
+  return fx(i*110,box(x,y,284,78,empty,12)+logo(c.stack[i],x+14,y+16,45)+text(x+72,y+49,clip(c.stack[i],12),Math.min(29,320/c.stack[i].length)),'drop')
+ })]
+ if(id==='milestones')return [350,label('07','Milestones')+text(602,50,'Past year',23,muted,'end')+[['Fire','Best streak',best+' days'],['Trophy','Busiest day',compact(peakDay[1])+' actions'],['Calendar','Active days',active+' days']].map(([key,title,value],i)=>box(25,78+i*86,580,74,empty,12)+icon(key,41,97+i*86,34)+text(96,124+i*86,title,27)+text(580,124+i*86,value,27,a,'end')).join('')]
+ if(id==='year')return [272,label('08','Contribution snake')+`<g transform="translate(8 37) scale(.48)">${graph}</g>`+text(30,202,sum+' contributions',26,a)+text(600,202,run+'d streak',25,ink,'end')+text(30,246,days[0][0]+' / '+end,23,muted)]
+ if(id==='projects')return [82,label('09',section)]
+ if(id==='push')return [138,text(30,51,'$ git push origin main',25)+seq(14,i=>fx(i*72,box(30+i*15,90,12,12,a)))+fx(1150,text(600,105,'Everything up-to-date',25,ink,'end'),'drop')]
+}
+async function card(id,alt,h,body,w=1280,url='',end=true,css='',small=false){
+const mobile=!small&&w===1280?narrow(id,body):null
+if(mobile)await card(id+'-mobile',alt,mobile[0],mobile[1],630,'',true,css,true)
 const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><title>${esc(alt)}</title><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="${dark?'#25131e':'#fff0f1'}"/><stop offset=".72" stop-color="${bg}"/></linearGradient><linearGradient id="hot"><stop stop-color="${a}"/><stop offset="1" stop-color="${red}"/></linearGradient></defs><style>
 text{font-family:"JetBrains Mono",Consolas,"Liberation Mono",monospace;font-weight:600}g{transform-box:fill-box;transform-origin:center;animation-duration:12s;animation-iteration-count:infinite;animation-fill-mode:both}
 @keyframes pop{0%,100%{opacity:0;transform:scale(.1)}4%,85%{opacity:1;transform:scale(1)}}
@@ -56,11 +79,15 @@ text{font-family:"JetBrains Mono",Consolas,"Liberation Mono",monospace;font-weig
 ${css}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;filter:none!important}.moving{display:none}}
 </style><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="24" fill="url(#bg)" stroke="${line}" stroke-width="2"/>${body}</svg>`
-outputs.add(id+'-'+theme+'.svg')
-fs.writeFileSync(`profile/cards/${id}-${theme}.svg`,svg)
-if(!dark){
-const path='profile/cards/'+id
-const pic=`<picture><source media="(prefers-color-scheme: dark)" srcset="${path}-dark.svg"><img src="${path}-light.svg" width="${w===1280?'100%':w===630?408:200}" alt="${esc(alt)}"></picture>`
+const filename=id+'-'+createHash('sha256').update(svg).digest('hex').slice(0,12)+'-'+theme+'.svg'
+outputs.add(filename)
+fs.writeFileSync('profile/cards/'+filename,svg)
+files.set(id+theme,'profile/cards/'+filename)
+if(dark&&!small){
+const source=(key,media)=>`<source media="${media}" srcset="${files.get(key)}">`
+const narrowSources=mobile?source(id+'-mobiledark','(max-width: 767px) and (prefers-color-scheme: dark)')+source(id+'-mobilelight','(max-width: 767px)'):''
+const pic=`<picture>${narrowSources}${source(id+'dark','(prefers-color-scheme: dark)')}<img src="${files.get(id+'light')}" width="${w===1280?'100%':w===630?408:200}" alt="${esc(alt)}"></picture>`
+
 md+=(url?`<a href="${esc(url)}">${pic}</a>`:pic)+(end?'\n\n':' ')
 }
 }
@@ -183,12 +210,12 @@ for(const [i,[name,lang,desc,tag,type,url,stars,forks,pushed]] of c.projects.ent
 for(const [i,[title,url]] of c.links.entries())await card('link'+i,title,95,fx(i*100,logo(title,24,27,40,url)+text(78,56,clip(title,11),24)+icon('Arrow',254,34,23,muted),'drop'),300,url,i%4===3||i===c.links.length-1)
 await card('push','git push origin main · Everything up-to-date',106,text(37,63,'$ git push origin main',24)+seq(29,i=>fx(i*48,box(401+i*17,45,14,14,a)))+fx(1560,text(1244,63,'Everything up-to-date',23,ink,'end'),'drop'))
 }
-fs.writeFileSync('README.md',md)
+fs.writeFileSync('README.md',md.trim().split('\n\n').map(row=>'<p align="center">'+row+'</p>').join('\n\n')+'\n')
 
 
 
 
-for(const file of fs.readdirSync('profile/cards'))if(/^(?:(?:repo|link)\d+|header(?:-[a-f0-9]{12})?)-(light|dark)\.svg$/.test(file)&&!outputs.has(file))fs.unlinkSync('profile/cards/'+file)
+for(const file of fs.readdirSync('profile/cards'))if(/^(?:header|log|stack|stats|languages|monthly|weekday|milestones|year|projects|repo\d+|link\d+|push)(?:-[a-f0-9]{12})?(?:-mobile)?(?:-[a-f0-9]{12})?-(light|dark)\.svg$/.test(file)&&!outputs.has(file))fs.unlinkSync('profile/cards/'+file)
 
 
 
