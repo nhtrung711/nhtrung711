@@ -10,7 +10,7 @@
 
 <p align="center"><picture><source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="profile/cards/milestones-mobile-c6013ef2a7a6-dark.svg"><source media="(max-width: 767px)" srcset="profile/cards/milestones-mobile-ae951bc9e26d-light.svg"><source media="(prefers-color-scheme: dark)" srcset="profile/cards/milestones-22525bd6b14a-dark.svg"><img src="profile/cards/milestones-f46618c0fc14-light.svg" width="100%" alt="Personal records based on the contribution calendar"></picture></p>
 
-<p align="center"><picture><source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="profile/cards/year-mobile-40fc791fa3de-dark.svg"><source media="(max-width: 767px)" srcset="profile/cards/year-mobile-c8a9278304ee-light.svg"><source media="(prefers-color-scheme: dark)" srcset="profile/cards/year-3c318000c4ac-dark.svg"><img src="profile/cards/year-36beefcf75e1-light.svg" width="100%" alt="95 contributions, current streak 1 days"></picture></p>
+<p align="center"><picture><source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="profile/cards/year-mobile-ef7a3f005fb4-dark.svg"><source media="(max-width: 767px)" srcset="profile/cards/year-mobile-8175c798492d-light.svg"><source media="(prefers-color-scheme: dark)" srcset="profile/cards/year-42c6f5ab1425-dark.svg"><img src="profile/cards/year-9e1e22949046-light.svg" width="100%" alt="95 contributions, current streak 0 days"></picture></p>
 
 <p align="center"><picture><source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="profile/cards/projects-mobile-41cb2ecda3f1-dark.svg"><source media="(max-width: 767px)" srcset="profile/cards/projects-mobile-a8efa0c53a47-light.svg"><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-d94a57c9bf19-dark.svg"><img src="profile/cards/projects-4cfc20c77d5c-light.svg" width="100%" alt="Pinned repositories"></picture></p>
 
@@ -22,4 +22,4 @@
 
 <p align="center"><picture><source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="profile/cards/push-mobile-21d22e32ad05-dark.svg"><source media="(max-width: 767px)" srcset="profile/cards/push-mobile-5225f977aec8-light.svg"><source media="(prefers-color-scheme: dark)" srcset="profile/cards/push-1ba59156761f-dark.svg"><img src="profile/cards/push-bac01e4c94b3-light.svg" width="100%" alt="git push origin main · Everything up-to-date"></picture></p>
 
-<!-- profile 14f4780b40e84cb0c7f16560f5ae0c7b273f94312540172a0b6f0152260a0a55 -->
+<!-- profile 6a43a125c45e7c7ab6876f6da8142769fa39b107087829c0ac89683c622e3407 -->
